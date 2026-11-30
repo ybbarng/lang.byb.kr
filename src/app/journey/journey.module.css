@@ -1,0 +1,119 @@
+.defs {
+  position: absolute;
+}
+.paper {
+  min-height: 100vh;
+  color: #1e293b;
+  word-break: keep-all;
+  font:
+    15px / 1.6 system-ui,
+    -apple-system,
+    "Apple SD Gothic Neo",
+    sans-serif;
+  background-color: #fbf8f1;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    rgb(70 110 180 / 0.13) 31px 32px
+  );
+}
+.wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 16px 80px;
+}
+.hand {
+  font-family: "Gaegu", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+}
+.wrap h1 {
+  font-size: 2.3rem;
+  line-height: 1.15;
+  margin: 0;
+}
+.sub {
+  color: #64748b;
+  margin: 0.3rem 0 0;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin-top: 1rem;
+  font-size: 0.82rem;
+  color: #475569;
+  align-items: center;
+}
+.muted {
+  color: #64748b;
+}
+.shades {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+.shades i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+/* 길 위 인생 전환점과 같은 회색 점 */
+.mileDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 0.25rem 0 0.2rem;
+  border-radius: 50%;
+  background: #a8a29e;
+  vertical-align: 1px;
+}
+.emos {
+  flex-basis: 100%;
+}
+.emos span {
+  margin-right: 0.7rem;
+  white-space: nowrap;
+}
+.map {
+  margin-top: 18px;
+  position: relative;
+}
+.info {
+  position: sticky;
+  bottom: 12px;
+  margin: 18px auto 0;
+  max-width: 520px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: 0 6px 24px rgb(30 40 60 / 0.14);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.big {
+  font-size: 2rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.t1 {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+.t1.strong {
+  color: #334155;
+}
+.t2 {
+  font-weight: 700;
+}
+.note {
+  margin-top: 28px;
+  color: #64748b;
+  font-size: 0.82rem;
+}
