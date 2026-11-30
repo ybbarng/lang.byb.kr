@@ -98,6 +98,11 @@
 
 <div class="paper">
     <div class="wrap">
+        <a
+            href="/"
+            class="inline-flex min-h-[2.75rem] items-center text-sm font-medium tracking-wide text-slate-500 hover:text-slate-700"
+            data-testid="journey-home">← lang.byb.kr · 나의 언어 공부</a
+        >
         <h1 class="hand">{TITLE}</h1>
         <p class="sub">
             돌 하나가 한 분기예요. 색은 언어, 돌 위 그림은 그때 공부한 방법, 진하기는 그 방법(읽기·말하기…)으로
