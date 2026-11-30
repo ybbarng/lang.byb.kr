@@ -1,6 +1,6 @@
 # HANDOFF — lang.byb.kr
 
-마지막 갱신: 2026-11-23
+마지막 갱신: 2026-11-30
 
 ## 지금 상태 한 줄
 
@@ -16,7 +16,10 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 
 ## 남은 일
 
-- 이 저장소에 남은 일은 없다.
+- 언어 여행길 `/journey`(2026-11-30)는 main에 커밋만 했고 push하지 않았다. push하면 곧 운영 배포다. 사용자가 화면을 본 뒤 정한다.
+  - 정한 모양과 공개 범위는 `docs/standing-rules.md`에 있다. 기록 데이터는 `src/lib/journey/data.ts`, 그리기는 `src/lib/journey/render.ts`.
+  - 시안과 비교 그림은 git 밖 `private/`(timeline-path.html, layout-*.png, journey-*.png)에 있다.
+- `npm run lint`의 prettier 검사는 이 일 전부터 거의 모든 파일에서 실패한다. 파일은 4칸 들여쓰기인데 `.prettierrc`에 tabWidth가 없어 2칸으로 검사한다. `"tabWidth": 4`를 넣을지 정해야 한다.
 - Vercel의 lang-byb-kr 프로젝트는 2026-11-23 사용자가 지웠다. 이 저장소의 push로 Vercel 빌드가 돌던 일은 이제 없다.
   남은 Vercel 프로젝트 셋(socket-io-chat-app, online-set-game, set)은 git 연결도 운영 배포도 없어 이 저장소와 무관하다.
   지울지와 GitHub의 Vercel 앱(설치 453362)을 지울지는 사용자가 정할 일이다.
