@@ -123,6 +123,7 @@
                     <!-- eslint-disable-next-line svelte/no-at-html-tags -->
                     <span>{@html iconSvg(k, 18, '#334155', 1.6)} {name}</span>
                 {/each}
+                <span><i class="mile-dot" /> 인생 전환점(입학·입사)</span>
             </div>
         </div>
         <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
@@ -202,6 +203,16 @@
         height: 14px;
         border-radius: 50%;
         display: inline-block;
+    }
+    /* 길 위 인생 전환점과 같은 회색 점 */
+    .mile-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin: 0 0.25rem 0 0.2rem;
+        border-radius: 50%;
+        background: #a8a29e;
+        vertical-align: 1px;
     }
     .emos {
         flex-basis: 100%;
