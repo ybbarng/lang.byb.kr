@@ -5,9 +5,10 @@
     const TITLE = '세상의 말을, 하나씩 내 것으로';
     const NOTEBOOK = '나의 공부 노트';
     const SOMEDAY = '언젠가 배울 말';
+    const JOURNEY = '내 언어 여행길 보기';
     // 손글씨 글꼴은 손글씨로 쓰는 글자만 받아 온다(한글 글꼴 전체는 무겁다)
     const handFont = `https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap&text=${encodeURIComponent(
-        TITLE + NOTEBOOK + SOMEDAY
+        TITLE + NOTEBOOK + SOMEDAY + JOURNEY
     )}`;
 
     // 미리 그린 HTML은 빌드 시각 기준이다. 화면을 연 순간의 날짜로 다시 정한다
@@ -137,6 +138,13 @@
                 </li>
             </ul>
         </section>
+
+        <p class="mt-12">
+            <a class="journey hand" href="/journey">
+                {JOURNEY}
+                <span aria-hidden="true">→</span>
+            </a>
+        </p>
     </div>
 </div>
 
@@ -337,6 +345,29 @@
     }
     .more {
         --accent: #94a3b8;
+    }
+
+    /* 언어 여행길로 가는 작은 손글씨 단추: 폰에서 누르기 쉽게 높이 44px 넘게 */
+    .journey {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1.5px solid rgb(100 116 139 / 0.35);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.7);
+        padding: 0 1.1rem;
+        color: #334155;
+        font-size: 1.35rem;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+    }
+    .journey:hover {
+        background: #fff;
+    }
+    .journey:focus-visible {
+        outline: 3px solid #64748b;
+        outline-offset: 3px;
     }
 
     @media (prefers-reduced-motion: reduce) {
