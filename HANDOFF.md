@@ -12,13 +12,14 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 - 비서 요청 `R-20261123-1127-8i`(언어 공부 홈)와 후속 `R-20261123-1137-84`(Vercel → byb.kr 이전)가 2026-11-23에 끝났다.
 - 운영 확인(2026-11-23): `server: nginx/1.31.8`이고 `x-vercel` 헤더는 없다. h1이 "세상의 말을, 하나씩 내 것으로"다.
   `/french/numbers`는 study-fr.byb.kr/numbers 로 301을 준다. study-fr.byb.kr이 200이고 ftf.byb.kr은 study-fr로 301을 준다.
-  마지막 배포는 Image 실행 45103809723이다(빌드·배포 성공).
+- 언어 여행길 https://lang.byb.kr/journey 를 2026-11-30 사용자 승인으로 배포했다(Image 실행 46357897451, 빌드·배포 성공).
+  운영 화면을 393px·1280px로 찍어 가로 스크롤이 없는 것을 확인했고, 홈 맨 아래에 링크가 있다.
+  - 정한 모양과 공개 범위는 `docs/standing-rules.md`에 있다. 기록 데이터는 `src/lib/journey/data.ts`, 그리기는 `src/lib/journey/render.ts`.
+  - 시안과 비교 그림은 git 밖 `private/`(timeline-path.html, layout-*.png, journey-map-*.png, prod-journey-map-*.png)에 있다.
+  - 분기가 지나면 `data.ts`에 돌을 더하고 '지금' 돌을 옮긴다(시험이 '지금' 돌 하나를 확인한다).
 
 ## 남은 일
 
-- 언어 여행길 `/journey`(2026-11-30)는 main에 커밋만 했고 push하지 않았다. push하면 곧 운영 배포다. 사용자가 화면을 본 뒤 정한다.
-  - 정한 모양과 공개 범위는 `docs/standing-rules.md`에 있다. 기록 데이터는 `src/lib/journey/data.ts`, 그리기는 `src/lib/journey/render.ts`.
-  - 시안과 비교 그림은 git 밖 `private/`(timeline-path.html, layout-*.png, journey-*.png)에 있다.
 - `npm run lint`의 prettier 검사는 이 일 전부터 거의 모든 파일에서 실패한다. 파일은 4칸 들여쓰기인데 `.prettierrc`에 tabWidth가 없어 2칸으로 검사한다. `"tabWidth": 4`를 넣을지 정해야 한다.
 - Vercel의 lang-byb-kr 프로젝트는 2026-11-23 사용자가 지웠다. 이 저장소의 push로 Vercel 빌드가 돌던 일은 이제 없다.
   남은 Vercel 프로젝트 셋(socket-io-chat-app, online-set-game, set)은 git 연결도 운영 배포도 없어 이 저장소와 무관하다.
