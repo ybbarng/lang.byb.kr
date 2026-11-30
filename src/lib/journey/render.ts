@@ -33,14 +33,18 @@ type Row = {
     x: (k: number) => number;
     endX: number;
     lastOfAll: boolean;
+    /** 이 줄 나머지에 놓인 쉬어 간 때(fromK칸부터 줄 끝까지 점선 길) */
+    gap?: { era: GapEra; fromK: number };
 };
 type End = { x: number; y: number; side: 'left' | 'right' };
 type Connector = {
-    connector: 'return' | 'uturn';
+    connector: 'return' | 'uturn' | 'slope';
     from: End;
     yRet: number;
     gap: GapEra | null;
     plan: boolean;
+    /** 앞줄의 쉬어 간 때 점선이 이 굽이까지 이어진다 */
+    dotted?: boolean;
 };
 type Slot = {
     era: StoneEra;
@@ -55,7 +59,10 @@ type Group = { gap: GapEra } | { key: string; eras: StoneEra[] };
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export function drawJourney(width: number, measure: Measure): Drawing {
+export function drawJourney(
+    width: number,
+    measure: Measure
+): Drawing {
     const W = Math.max(320, width);
     const phone = W < PHONE_WIDTH;
     const per = phone ? 4 : 7,
@@ -84,46 +91,94 @@ export function drawJourney(width: number, measure: Measure): Drawing {
     let y = phone ? 92 : 104;
     let pendingGap: GapEra | null = null;
     let prevEnd: End | null = null;
+    let prevDotted = false;
+    const consumedGaps = new Set<GapEra>();
     const lastGroup = groups[groups.length - 1];
     for (const g of groups) {
         if ('gap' in g) {
-            pendingGap = g.gap;
+            if (!consumedGaps.has(g.gap)) pendingGap = g.gap;
             continue;
         }
         const slots: Slot[] = [];
+        // 같은 언어 안의 작은 시대들은 시대마다 한 줄에 들어가면 시대마다 새 줄에서 깃발로 시작한다
+        const eraRows = g.eras.length > 1 && g.eras.every((e) => e.stones.length + 1 <= per);
         g.eras.forEach((era, ei) => {
-            if (ei === 0) slots.push({ flag: era, era, x: 0, y: 0, k: 0 });
+            if (ei === 0 || eraRows) slots.push({ flag: era, era, x: 0, y: 0, k: 0 });
             era.stones.forEach((st, si) =>
-                slots.push({ st, era, flagBefore: ei > 0 && si === 0 ? era : null, x: 0, y: 0, k: 0 })
+                slots.push({ st, era, flagBefore: !eraRows && ei > 0 && si === 0 ? era : null, x: 0, y: 0, k: 0 })
             );
         });
         const plan = !!g.eras[0].plan;
-        const nRows = Math.ceil(slots.length / per);
+        let nRows = Math.ceil(slots.length / per);
+        let perG = per;
+        // 분기 기록이 여러 해에 걸친 시기는 한 줄에 한 해씩 놓는다(첫 줄은 깃발 + 첫해)
+        const quarterly = slots.every((s) => !s.st || /^\d{4} \d분기$/.test(s.st.when));
+        const years = new Set(slots.filter((s) => s.st).map((s) => (s.st as Stone).when.slice(0, 4)));
+        let chunks: Slot[][] = [];
+        if (eraRows) {
+            for (const era of g.eras) chunks.push(slots.filter((s) => s.era === era));
+            nRows = chunks.length;
+            perG = Math.max(...chunks.map((c) => c.length));
+        } else if (quarterly && years.size > 1) {
+            let cur: Slot[] = [],
+                curY: string | null = null;
+            for (const s of slots) {
+                const yv: string | null = s.st ? s.st.when.slice(0, 4) : curY;
+                if (s.st && curY && yv !== curY) {
+                    chunks.push(cur);
+                    cur = [];
+                }
+                cur.push(s);
+                if (s.st) curY = yv;
+            }
+            chunks.push(cur);
+            nRows = chunks.length;
+            perG = Math.max(...chunks.map((c) => c.length));
+        } else {
+            // 한 줄로 끝나는 시기는 칸 수를 돌 수에 맞춰(최소 넷) 다른 줄과 간격을 비슷하게 한다
+            if (nRows === 1) perG = Math.min(per, Math.max(slots.length, 4));
+            for (let r = 0; r < nRows; r++) chunks.push(slots.slice(r * perG, r * perG + perG));
+        }
+        const spG = (W - 2 * M) / (perG - 1);
+        // 다음이 쉬어 간 때이고 마지막 줄에 두 칸 넘게 남으면, 쉬어 간 때를 그 줄 나머지에 점선 길로 놓는다
+        const gi = groups.indexOf(g);
+        const nextG = groups[gi + 1];
+        const gapNext = nextG && 'gap' in nextG ? nextG.gap : null;
+        const inlineGap = gapNext && chunks[nRows - 1].length + 2 <= perG ? gapNext : null;
+        if (inlineGap) consumedGaps.add(inlineGap);
         let first = true;
         for (let r = 0; r < nRows; r++) {
             const ltr = r % 2 === 0;
             if (first && prevEnd) {
-                if (prevEnd.side === 'right') {
+                // 앞줄이 줄 끝보다 일찍 끝났고 쉬어 간 때가 없으면, 꺾지 않고 S자 곡선 하나로 아래 줄 왼쪽까지 비스듬히 내려간다
+                const shortEnd = prevEnd.side === 'right' && prevEnd.x < W - M - sp * 0.5;
+                if (shortEnd && !pendingGap) {
+                    rows.push({ connector: 'slope', from: prevEnd, yRet: 0, gap: null, plan });
+                    y = prevEnd.y + rowH * 1.18;
+                } else if (prevEnd.side === 'right') {
                     const yRet = prevEnd.y + rowH * (pendingGap ? 0.62 : 0.42);
                     rows.push({ connector: 'return', from: prevEnd, yRet, gap: pendingGap, plan });
                     y = yRet + rowH * (pendingGap ? 1 : 0.86) + (pendingGap ? (phone ? 34 : 24) : 0);
                 } else {
-                    rows.push({ connector: 'uturn', from: prevEnd, yRet: 0, gap: pendingGap, plan });
+                    rows.push({ connector: 'uturn', from: prevEnd, yRet: 0, gap: pendingGap, plan, dotted: prevDotted });
                     y = prevEnd.y + rowH + (pendingGap ? (phone ? 92 : 96) : 0);
                 }
                 pendingGap = null;
+                prevDotted = false;
             }
+            // 깃발로 시작하는 둘째 줄부터는 깃발 글이 윗줄 글과 닿지 않게 조금 띄운다
+            if (!first && chunks[r][0]?.flag) y += phone ? 10 : 18;
             const prev = rows[rows.length - 1];
-            const x = (k: number) => (ltr ? M + k * sp : W - M - k * sp);
+            const x = (k: number) => (ltr ? M + k * spG : W - M - k * spG);
             const row: Row = {
                 y,
                 ltr,
-                slots: slots.slice(r * per, r * per + per),
+                slots: chunks[r],
                 plan,
                 firstOfGroup: first,
                 prevRow: first ? null : (prev as Row),
                 x,
-                endX: x(per - 1),
+                endX: x(perG - 1),
                 lastOfAll: g === lastGroup && r === nRows - 1
             };
             row.slots.forEach((s, k) => {
@@ -133,8 +188,12 @@ export function drawJourney(width: number, measure: Measure): Drawing {
                 all.push(s);
             });
             // 큰 시대의 마지막 줄은 마지막 돌 조금 뒤에서 끝내 다음 언어로 짧게 돌아간다
-            if (r === nRows - 1 && ltr)
-                row.endX = Math.min(x(row.slots.length - 1) + sp * 0.55, x(per - 1));
+            if (r === nRows - 1 && ltr && !inlineGap)
+                row.endX = Math.min(x(row.slots.length - 1) + spG * 0.55, x(perG - 1));
+            if (r === nRows - 1 && inlineGap) {
+                row.gap = { era: inlineGap, fromK: row.slots.length - 1 + 0.5 };
+                prevDotted = true;
+            }
             rows.push(row);
             prevEnd = { x: row.endX, y, side: ltr ? 'right' : 'left' };
             y += rowH;
@@ -149,6 +208,19 @@ export function drawJourney(width: number, measure: Measure): Drawing {
     const centerParts: string[] = [];
     const gapEnds: [number, number][][] = [];
     const stoneSlots: Slot[] = [];
+    // 인생 전환점: 길 위의 작은 회색 점과 글(아래 또는 오른쪽)
+    const mileDot = (x: number, y: number, text: string, where: 'below' | 'right') => {
+        const [yr, ...rest] = text.split(' ');
+        const name = rest.join(' ');
+        threads += `<circle cx="${x}" cy="${y}" r="3.4" fill="#a8a29e" stroke="#fff" stroke-width="1.5"/>`;
+        if (where === 'right') {
+            labels += `<text x="${x + 10}" y="${y + 4}" font-size="10.5" fill="#a8a29e">${esc(phone ? `'${yr.slice(2, 4)} ${shortMile(name)}` : text)}</text>`;
+        } else if (phone) {
+            labels += `<text x="${x}" y="${y + R + 15}" text-anchor="middle" font-size="10.5" fill="#a8a29e">'${esc(yr.slice(2, 4))}</text><text x="${x}" y="${y + R + 29}" text-anchor="middle" font-size="10.5" fill="#a8a29e">${esc(shortMile(name))}</text>`;
+        } else {
+            labels += `<text x="${x}" y="${y + R + 15}" text-anchor="middle" font-size="10.5" fill="#a8a29e">${esc(text)}</text>`;
+        }
+    };
 
     rows.forEach((item, ri) => {
         if ('connector' in item) {
@@ -157,36 +229,34 @@ export function drawJourney(width: number, measure: Measure): Drawing {
                 nx = next.x(0),
                 ny = next.y;
             const b = bendB;
+            const dy = ny - f.y;
             const d =
-                item.connector === 'return'
-                    ? `M${f.x},${f.y} C${f.x + b},${f.y} ${f.x + b},${item.yRet} ${f.x},${item.yRet} L${nx},${item.yRet} C${nx - b},${item.yRet} ${nx - b},${ny} ${nx},${ny}`
-                    : `M${f.x},${f.y} C${f.x - b},${f.y} ${f.x - b},${ny} ${nx},${ny}`;
+                item.connector === 'slope'
+                    ? `M${f.x},${f.y} C${f.x + b * 1.3},${f.y + dy * 0.05} ${f.x + b * 1.3},${f.y + dy * 0.45} ${(f.x + nx) / 2},${f.y + dy * 0.5} S${nx - b * 1.3},${ny} ${nx},${ny}`
+                    : item.connector === 'return'
+                      ? `M${f.x},${f.y} C${f.x + b},${f.y} ${f.x + b},${item.yRet} ${f.x},${item.yRet} L${nx},${item.yRet} C${nx - b},${item.yRet} ${nx - b},${ny} ${nx},${ny}`
+                      : `M${f.x},${f.y} C${f.x - b},${f.y} ${f.x - b},${ny} ${nx},${ny}`;
             centerParts.push(d);
-            if (item.gap) {
+            if (item.gap || item.dotted) {
                 gapEnds.push([
                     [f.x, f.y],
                     [nx, ny]
                 ]);
-                const e = item.gap;
-                const est = Math.max((e.note || '').length * (phone ? 10.5 : 12) * 0.85, 160);
-                const ret = item.connector === 'return';
-                const cy = ret ? item.yRet : (f.y + ny) / 2 - 30;
-                const cx = ret
-                    ? W / 2
-                    : Math.min(Math.max(M + est / 2 + 10, est / 2 + 4), W - est / 2 - 4);
-                labels +=
-                    icon('moon', ret ? W / 2 : M - 4, ret ? cy : (f.y + ny) / 2, phone ? 22 : 26, '#94a3b8', 1.8) +
-                    `<text class="hand" x="${cx}" y="${cy + (phone ? 32 : 36)}" text-anchor="middle" font-size="${
-                        phone ? 17 : 20
-                    }" fill="#94a3b8">${esc(e.title)} · ${esc(e.gap)}</text>` +
-                    `<text x="${cx}" y="${cy + (phone ? 48 : 54)}" text-anchor="middle" font-size="${
-                        phone ? 10.5 : 12
-                    }" fill="#94a3b8">${esc(e.when)} · ${esc(e.age)}</text>` +
-                    (e.note
-                        ? `<text x="${cx}" y="${cy + (phone ? 64 : 72)}" text-anchor="middle" font-size="${
-                              phone ? 10.5 : 12
-                          }" fill="#94a3b8">${esc(e.note)}</text>`
-                        : '');
+            }
+            // 쉬어 간 때가 이 굽이에 놓이면 글 없이 그동안의 전환점만 회색 점으로 찍는다
+            if (item.gap) {
+                const miles = item.gap.miles,
+                    n = miles.length;
+                miles.forEach((m, i) => {
+                    // 왼쪽 굽이는 아래 줄 깃발 글과 겹치지 않게 앞쪽 70% 안에 놓는다
+                    const t = ((i + 1) / (n + 1)) * (item.connector === 'return' ? 1 : 0.7);
+                    if (item.connector === 'return') {
+                        mileDot(f.x - (f.x - nx) * t, item.yRet, m, 'below');
+                    } else {
+                        // 왼쪽 굽이(조절점이 양끝 모두 f.x - b)의 t 자리
+                        mileDot(f.x - 3 * t * (1 - t) * b, f.y + dy * (3 * t * t - 2 * t * t * t), m, 'right');
+                    }
+                });
             }
             return;
         }
@@ -228,7 +298,7 @@ export function drawJourney(width: number, measure: Measure): Drawing {
         }
         // 맨 끝 길은 "언젠가"로 옅은 점선이 이어진다
         if (row.lastOfAll) {
-            const x1 = row.x(per - 1);
+            const x1 = row.ltr ? W - M : M;
             if (Math.abs(x1 - row.endX) > 10)
                 labels += `<line class="late" x1="${
                     row.endX + (row.ltr ? RW / 2 + 6 : -RW / 2 - 6)
@@ -238,6 +308,17 @@ export function drawJourney(width: number, measure: Measure): Drawing {
         }
         d += `L${row.endX},${row.y}`;
         centerParts.push(d);
+        // 줄 나머지에 놓인 쉬어 간 때: 점선 구간과 그동안의 전환점
+        if (row.gap) {
+            const gx = row.x(row.gap.fromK);
+            gapEnds.push([
+                [gx, row.y],
+                [row.endX, row.y]
+            ]);
+            const miles = row.gap.era.miles,
+                n = miles.length;
+            miles.forEach((m, i) => mileDot(gx + ((row.endX - gx) * (i + 1)) / (n + 1), row.y, m, 'below'));
+        }
 
         const drawFlag = (era: StoneEra, x: number, fwdDefault: boolean) => {
             const c = LANG[era.c].color,
@@ -359,8 +440,13 @@ export function drawJourney(width: number, measure: Measure): Drawing {
         }
         return cur.c;
     };
+    const keyAt = (i: number) => {
+        let k = 0;
+        while (k + 1 < keys.length && keys[k + 1].i <= i) k++;
+        return keys[k].c;
+    };
     const styleAt = (i: number) =>
-        gapRanges.some(([a, b]) => i > a && i < b) ? 'gap' : i > nowIdx ? 'future' : 'past';
+        gapRanges.some(([a, b]) => i >= a && i <= b) ? 'gap' : i > nowIdx ? 'future' : 'past';
     let road = '';
     const flush = (a: number, b: number) => {
         const st = styleAt(a),
@@ -368,8 +454,9 @@ export function drawJourney(width: number, measure: Measure): Drawing {
             seg = pts.slice(a, b + 1);
         if (seg.length < 2) return;
         const pd = 'M' + seg.map(([x, yy]) => `${x.toFixed(1)},${yy.toFixed(1)}`).join(' L');
+        // 쉬어 간 때는 그때까지 아는 말(앞 시기 언어) 색의 점선
         if (st === 'gap')
-            road += `<path d="${pd}" fill="none" stroke="#b9b09a" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/>`;
+            road += `<path d="${pd}" fill="none" stroke="color-mix(in srgb, ${keyAt(a)} 55%, #fbf8f1)" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/>`;
         else
             road += `<path d="${pd}" fill="none" stroke="color-mix(in srgb, ${base} ${
                 st === 'future' ? 16 : 34
@@ -377,7 +464,8 @@ export function drawJourney(width: number, measure: Measure): Drawing {
     };
     let runStart = 0;
     for (let i = 1; i < pts.length; i++) {
-        if (styleAt(i) !== styleAt(runStart) || colorAt(i) !== colorAt(runStart)) {
+        const st = styleAt(i);
+        if (st !== styleAt(runStart) || (st !== 'gap' && colorAt(i) !== colorAt(runStart))) {
             flush(runStart, i);
             runStart = i;
         }

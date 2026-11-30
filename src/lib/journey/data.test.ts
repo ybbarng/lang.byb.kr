@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '$lib/languages';
 import { ERAS, LANG, LEVELS, SKILL, isGap, whenOrder, type Stone } from './data';
 
-const stoneEras = ERAS.filter((e) => !isGap(e)).map((e) => e as Exclude<typeof e, { gap: string }>);
+const stoneEras = ERAS.filter((e) => !isGap(e)).map((e) => e as Exclude<typeof e, { gap: true }>);
 const stones = stoneEras.flatMap((e) => e.stones);
 /** 돌과 그 돌에 딸린 곁들임·함께 공부까지 */
 const everyStone = stones.flatMap((st) => [st, st.sub, st.with].filter((x): x is Stone => !!x));

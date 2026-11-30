@@ -57,8 +57,8 @@ export type StoneEra = {
     tail?: string;
 };
 
-/** 공부를 쉬어 간 시기. 돌 없이 점선 길로 그린다 */
-export type GapEra = { title: string; when: string; age: string; gap: string; note?: string };
+/** 공부를 쉬어 간 시기. 글 없이 점선 길로 그리고, 그동안의 인생 전환점(miles)만 회색 점으로 찍는다 */
+export type GapEra = { title: string; when: string; age: string; gap: true; miles: string[] };
 
 export type Era = StoneEra | GapEra;
 
@@ -167,8 +167,8 @@ export const ERAS: Era[] = [
         title: '쉬어 간 때',
         when: '2016~2022',
         age: '만 25~32살',
-        gap: '7년 쉬어 감',
-        note: '2016 대학원 입학(석사) · 2018 지금 회사 입사'
+        gap: true,
+        miles: ['2016 대학원 입학', '2018 지금 회사 입사']
     },
     {
         title: '프랑스어와 함께',
