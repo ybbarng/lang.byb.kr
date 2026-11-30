@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Tailwind 4의 기본 색(oklch)은 3의 색과 조금 다르다. 화면에 쓰는 색만 3의 값 그대로 둔다 */
+@theme {
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+}
+
+html {
+  background-color: #e5e7eb;
+}

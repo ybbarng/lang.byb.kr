@@ -1,21 +1,18 @@
-# Created by sveltekit
-
 .DS_Store
 # 사용자에게 보일 설명·비교 자료(올리지 않는다)
 /private
 node_modules
-/build
-/.svelte-kit
-/package
+# Next 빌드 결과
+/.next
+/out
+next-env.d.ts
+*.tsbuildinfo
+# Playwright 결과
+/test-results
+/playwright-report
 .env
 .env.*
 !.env.example
-.vercel
-.output
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
-
-# End of sveltekit
 
 # Created by https://www.toptal.com/developers/gitignore/api/vim,macos,visualstudiocode
 # Edit at https://www.toptal.com/developers/gitignore?templates=vim,macos,visualstudiocode
