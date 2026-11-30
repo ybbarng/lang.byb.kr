@@ -1,0 +1,88 @@
+/* 언어 여행길 SVG(innerHTML로 넣어 Svelte 범위 밖이다). 모두 .journey-map 아래로 묶는다 */
+.journey-map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+.journey-map .hand {
+    font-family: 'Gaegu', ui-rounded, system-ui, sans-serif;
+    font-weight: 700;
+}
+.journey-map .stone {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: journey-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.journey-map .stone:hover circle.body,
+.journey-map .stone.sel circle.body {
+    stroke: #1e293b;
+    stroke-width: 2.5;
+}
+.journey-map .late {
+    animation: journey-fade 0.8s 2.8s both;
+}
+.journey-map .reveal {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    animation: journey-reveal 2.8s ease-in-out forwards;
+}
+.journey-map .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: journey-ring 2.2s ease-out infinite;
+}
+.journey-map .bob {
+    animation: journey-bob 2.4s ease-in-out infinite;
+}
+@keyframes journey-pop {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+@keyframes journey-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes journey-reveal {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+@keyframes journey-ring {
+    from {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    to {
+        transform: scale(2.1);
+        opacity: 0;
+    }
+}
+@keyframes journey-bob {
+    50% {
+        transform: translateY(-4px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .journey-map .stone,
+    .journey-map .late,
+    .journey-map .ring,
+    .journey-map .bob,
+    .journey-map .reveal {
+        animation: none;
+    }
+    .journey-map .reveal {
+        stroke-dashoffset: 0;
+    }
+}
