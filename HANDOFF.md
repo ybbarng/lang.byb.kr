@@ -10,7 +10,9 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 ## 끝난 일
 
 - 2026-11-30 SvelteKit 1 + Svelte 4 + Tailwind 3 + prettier/eslint에서 Next 16(정적 내보내기) + React 19 +
-  TypeScript strict + Tailwind 4 + Biome으로 옮겼다(사용자 승인, 아직 push·배포 전).
+  TypeScript strict + Tailwind 4 + Biome으로 옮겼다(사용자 승인). 같은 날 배포했다(Image 실행 46373873330, 빌드·배포 성공).
+  운영 확인: 홈·/journey 200, 393px·1280px 가로 스크롤 없음·콘솔 오류 0, `/french/numbers` 301,
+  `/_next/static/` 1년 캐시, `server: nginx/1.31.10`.
   - 옮기기 전과 뒤를 393px·1280px로 찍어 견줬다. 그림은 git 밖 `private/migrate/`(before-·after-·diff-*.png).
     남은 픽셀 차이는 같은 빌드를 두 번 찍어도 나는 만큼(안티에일리어싱)이다.
   - 빌드 결과는 `build/` 대신 `out/`이다. Dockerfile·`ops/nginx.conf`(캐시 위치 `/_next/static/`)를 맞췄다.
@@ -27,7 +29,7 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 
 ## 남은 일
 
-- Next 이전을 push해 배포한 뒤 운영 화면(홈·/journey, 393px·1280px)과 `/french/numbers` 301을 확인한다.
+- 2026-12-07 이후 npm 7일 제한으로 한 단계 낮게 고정한 @biomejs/biome·vitest·@types/react·@types/node를 최신으로 올린다.
 - Vercel의 lang-byb-kr 프로젝트는 2026-11-23 사용자가 지웠다. 이 저장소의 push로 Vercel 빌드가 돌던 일은 이제 없다.
   남은 Vercel 프로젝트 셋(socket-io-chat-app, online-set-game, set)은 git 연결도 운영 배포도 없어 이 저장소와 무관하다.
   지울지와 GitHub의 Vercel 앱(설치 453362)을 지울지는 사용자가 정할 일이다.
