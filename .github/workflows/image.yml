@@ -1,6 +1,6 @@
 name: Image
 
-# 미리 그린 정적 파일(build/)을 담은 nginx 이미지를 빌드해 GHCR 에 올리고, byb.kr 서버에 배포한다.
+# Next 정적 내보내기(out/)를 담은 nginx 이미지를 빌드해 GHCR 에 올리고, byb.kr 서버에 배포한다.
 #   ghcr.io/ybbarng/lang.byb.kr — Dockerfile 의 runner (컨테이너 안 포트 80)
 # 태그: 커밋 sha 는 항상, main 이면 latest 도. (ybbarng/star.byb.kr 의 image.yml 을 본떴다)
 
