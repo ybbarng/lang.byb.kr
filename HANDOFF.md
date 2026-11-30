@@ -9,6 +9,13 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 
 ## 끝난 일
 
+- 2026-11-30 SvelteKit 1 + Svelte 4 + Tailwind 3 + prettier/eslint에서 Next 16(정적 내보내기) + React 19 +
+  TypeScript strict + Tailwind 4 + Biome으로 옮겼다(사용자 승인, 아직 push·배포 전).
+  - 옮기기 전과 뒤를 393px·1280px로 찍어 견줬다. 그림은 git 밖 `private/migrate/`(before-·after-·diff-*.png).
+    남은 픽셀 차이는 같은 빌드를 두 번 찍어도 나는 만큼(안티에일리어싱)이다.
+  - 빌드 결과는 `build/` 대신 `out/`이다. Dockerfile·`ops/nginx.conf`(캐시 위치 `/_next/static/`)를 맞췄다.
+    이 맥에 Docker가 떠 있지 않아 이미지 빌드와 `nginx -t`는 push 뒤 GitHub Actions에서 처음 돈다.
+
 - 비서 요청 `R-20261123-1127-8i`(언어 공부 홈)와 후속 `R-20261123-1137-84`(Vercel → byb.kr 이전)가 2026-11-23에 끝났다.
 - 운영 확인(2026-11-23): `server: nginx/1.31.8`이고 `x-vercel` 헤더는 없다. h1이 "세상의 말을, 하나씩 내 것으로"다.
   `/french/numbers`는 study-fr.byb.kr/numbers 로 301을 준다. study-fr.byb.kr이 200이고 ftf.byb.kr은 study-fr로 301을 준다.
@@ -20,7 +27,7 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 
 ## 남은 일
 
-- `npm run lint`의 prettier 검사는 이 일 전부터 거의 모든 파일에서 실패한다. 파일은 4칸 들여쓰기인데 `.prettierrc`에 tabWidth가 없어 2칸으로 검사한다. `"tabWidth": 4`를 넣을지 정해야 한다.
+- Next 이전을 push해 배포한 뒤 운영 화면(홈·/journey, 393px·1280px)과 `/french/numbers` 301을 확인한다.
 - Vercel의 lang-byb-kr 프로젝트는 2026-11-23 사용자가 지웠다. 이 저장소의 push로 Vercel 빌드가 돌던 일은 이제 없다.
   남은 Vercel 프로젝트 셋(socket-io-chat-app, online-set-game, set)은 git 연결도 운영 배포도 없어 이 저장소와 무관하다.
   지울지와 GitHub의 Vercel 앱(설치 453362)을 지울지는 사용자가 정할 일이다.
@@ -29,7 +36,8 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 
 - 프랑스어 숫자 듣기는 2026-11-23 study-fr.byb.kr/numbers 로 옮겼다(비서 요청 `R-20261123-1202-e6`). 옛 Svelte 화면 코드는 지웠고,
   옛 주소 `/french/numbers`는 `ops/nginx.conf`가 301로 넘긴다. `/french`는 원래부터 404다.
-- 이 맥에서 `node_modules`의 esbuild가 다른 CPU용으로 깔려 있어 빌드가 안 된 적이 있다. `npm ci`로 다시 설치하면 된다.
+- 이 맥의 npm은 공개된 지 7일이 안 된 판을 받지 않는다(`min-release-age=7`). 의존성을 올릴 때 가장 새 판이 막히면
+  제한 안의 가장 새 판을 쓴다.
 - 이 맥에는 Docker가 떠 있지 않다. 이미지는 GitHub Actions에서만 빌드한다.
-- Playwright 1.37에는 시계 고정(`page.clock`) 기능이 없다. 날짜에 따라 바뀌는 판단은 단위 시험(`src/lib/languages.test.ts`)에서 확인한다.
+- 날짜에 따라 바뀌는 판단은 단위 시험(`src/lib/languages.test.ts`)에서 확인한다.
 - 통합 시험은 패치된 시스템 Chrome만 쓴다(`tests/browser.ts`).

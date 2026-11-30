@@ -1,4 +1,4 @@
-/* 언어 여행길 SVG(innerHTML로 넣어 Svelte 범위 밖이다). 모두 .journey-map 아래로 묶는다 */
+/* 언어 여행길 SVG(innerHTML로 넣어 CSS 모듈 범위 밖인 전역 CSS다). 모두 .journey-map 아래로 묶는다 */
 .journey-map svg {
   display: block;
   width: 100%;
