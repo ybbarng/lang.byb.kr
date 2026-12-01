@@ -32,7 +32,8 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 - 2026-12-07 이후 npm 7일 제한으로 한 단계 낮게 고정한 @biomejs/biome·vitest·@types/react·@types/node를 최신으로 올린다.
 - Vercel의 lang-byb-kr 프로젝트는 2026-11-23 사용자가 지웠다. 이 저장소의 push로 Vercel 빌드가 돌던 일은 이제 없다.
   남은 Vercel 프로젝트 셋(socket-io-chat-app, online-set-game, set)은 git 연결도 운영 배포도 없어 이 저장소와 무관하다.
-  지울지와 GitHub의 Vercel 앱(설치 453362)을 지울지는 사용자가 정할 일이다.
+  2026-11-30 사용자가 셋과 GitHub의 Vercel 앱(설치 453362)을 지우기로 정했다. 2026-12-01 Chrome으로 하려 했으나
+  Vercel 로그인·GitHub passkey 재인증에 막혀 아무것도 지우지 못했다. 사용자가 직접 지우거나 로그인·인증해 주면 세션이 지운다(책상 카드 `vercel-leftovers-login`).
 
 ## 알아 둘 것
 
