@@ -17,4 +17,4 @@
   - 일본어: study-ja.byb.kr, 2027-01-01 시작.
   - 앞으로 스페인어·이탈리아어·독일어·중국어 등이 더해질 수 있다.
 - 배포처는 byb.kr 서버다. Vercel은 쓰지 않는다. 서버 쪽 설정(`servers` 저장소 `byb.kr/apps/lang/`, Traefik, DNS)은 servers 세션이 맡고, 비서를 거쳐 부탁한다. (2026-11-23)
-- 이 저장소의 main push는 곧 운영 배포다(GitHub Actions). push는 사용자 승인 범위 안에서만 한다.
+- 이 저장소의 main push는 곧 운영 배포다(GitHub Actions). 그래서 push 전에 전역 `~/.claude/guides/situational.md` "회사 제품이 아닌 저장소의 머지·배포"의 조건(로컬 검사, `review-pr`, 배포 뒤 확인)을 채운다. 채우면 묻지 않고 push한다(2026-12-06).
