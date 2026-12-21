@@ -1,6 +1,6 @@
 # HANDOFF — lang.byb.kr
 
-마지막 갱신: 2026-12-11
+마지막 갱신: 2026-12-21
 
 ## 지금 상태 한 줄
 
@@ -8,6 +8,8 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 이미지를 만들어 servers 저장소 `byb.kr/apps/lang/deploy.sh`로 배포한다. Gatus 감시와 servers `sites.md`·`dns.md`도 반영됐다.
 
 ## 끝난 일
+
+- 2026-12-21 @types/node를 26.6.12로 올렸다(12-11에 7일 제한으로 막혔던 판).
 
 - 2026-11-30 SvelteKit 1 + Svelte 4 + Tailwind 3 + prettier/eslint에서 Next 16(정적 내보내기) + React 19 +
   TypeScript strict + Tailwind 4 + Biome으로 옮겼다(사용자 승인). 같은 날 배포했다(Image 실행 46373873330, 빌드·배포 성공).
@@ -29,8 +31,6 @@ https://lang.byb.kr 은 byb.kr 서버(nginx 컨테이너, Traefik 뒤)에서 새
 
 ## 남은 일
 
-- 2026-12-17 이후 @types/node를 26.6.12 이상으로 올린다. 2026-12-11에 개발 의존성 넷을 7일 제한 안의 최신판으로 올렸는데,
-  26.6.12만 2026-12-10에 나와 그날은 받을 수 없었다.
 - Vercel의 lang-byb-kr 프로젝트는 2026-11-23 사용자가 지웠다. 이 저장소의 push로 Vercel 빌드가 돌던 일은 이제 없다.
   같은 날 사용자가 나머지 프로젝트 셋과 GitHub의 Vercel 앱(설치 453362)도 지우고 Vercel 계정까지 지웠다.
   기록은 개인 노트 「개인 서버」의 "Vercel 정리 (2026-11-23)" 절에 있다. 남은 Vercel 일은 없다.
